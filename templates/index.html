@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Human Development Index (HDI) Prediction Dashboard</title>
+    <meta name="description" content="Predict and analyze Human Development Index (HDI) using machine learning based on life expectancy, education, and national income.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div class="background-decorations">
+        <div class="circle circle-1"></div>
+        <div class="circle circle-2"></div>
+        <div class="circle circle-3"></div>
+    </div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="main-header">
+            <div class="header-logo">
+                <i data-lucide="globe" class="logo-icon animate-pulse"></i>
+                <div>
+                    <h1>HDI Prediction System</h1>
+                    <p class="subtitle">United Nations Human Development Index Framework & ML Classification</p>
+                </div>
+            </div>
+            <div class="header-tag">
+                <span class="badge badge-un"><i data-lucide="shield-check"></i> ML Analytics</span>
+            </div>
+        </header>
+
+        <!-- Main Dashboard Layout -->
+        <main class="dashboard-grid">
+            <!-- Left Panel: Input controls and Scenarios -->
+            <section class="control-panel glass-card">
+                <div class="panel-header">
+                    <i data-lucide="sliders-horizontal" class="icon-primary"></i>
+                    <h2>Development Indicators</h2>
+                </div>
+                <p class="panel-desc">Enter the socio-economic metrics of a country to predict its HDI classification category.</p>
+
+                <form id="hdi-form" class="hdi-form">
+                    <!-- Life Expectancy -->
+                    <div class="input-group">
+                        <div class="input-label-container">
+                            <label for="life_expectancy">
+                                <i data-lucide="heart-pulse" class="icon-health"></i> Health: Life Expectancy
+                            </label>
+                            <span class="info-tooltip-btn" data-tooltip="Average number of years a newborn infant is expected to live. Range: 20 - 95 years.">
+                                <i data-lucide="help-circle"></i>
+                            </span>
+                        </div>
+                        <div class="input-control-row">
+                            <input type="range" id="life_expectancy_slider" class="range-slider" min="20" max="95" step="0.5" value="70">
+                            <input type="number" id="life_expectancy" name="life_expectancy" class="number-input" min="20" max="95" step="0.1" value="70.0" required>
+                            <span class="unit-label">years</span>
+                        </div>
+                    </div>
+
+                    <!-- Expected Years of Schooling -->
+                    <div class="input-group">
+                        <div class="input-label-container">
+                            <label for="expected_schooling">
+                                <i data-lucide="graduation-cap" class="icon-edu"></i> Education: Expected Years of Schooling
+                            </label>
+                            <span class="info-tooltip-btn" data-tooltip="Number of years of schooling child of school entrance age can expect to receive. Range: 0 - 25 years.">
+                                <i data-lucide="help-circle"></i>
+                            </span>
+                        </div>
+                        <div class="input-control-row">
+                            <input type="range" id="expected_schooling_slider" class="range-slider" min="0" max="25" step="0.5" value="12">
+                            <input type="number" id="expected_schooling" name="expected_schooling" class="number-input" min="0" max="25" step="0.1" value="12.0" required>
+                            <span class="unit-label">years</span>
+                        </div>
+                    </div>
+
+                    <!-- Mean Years of Schooling -->
+                    <div class="input-group">
+                        <div class="input-label-container">
+                            <label for="mean_schooling">
+                                <i data-lucide="book-open" class="icon-edu"></i> Education: Mean Years of Schooling
+                            </label>
+                            <span class="info-tooltip-btn" data-tooltip="Average number of years of education received by people ages 25 and older. Range: 0 - 20 years.">
+                                <i data-lucide="help-circle"></i>
+                            </span>
+                        </div>
+                        <div class="input-control-row">
+                            <input type="range" id="mean_schooling_slider" class="range-slider" min="0" max="20" step="0.5" value="8">
+                            <input type="number" id="mean_schooling" name="mean_schooling" class="number-input" min="0" max="20" step="0.1" value="8.0" required>
+                            <span class="unit-label">years</span>
+                        </div>
+                    </div>
+
+                    <!-- GNI per Capita -->
+                    <div class="input-group">
+                        <div class="input-label-container">
+                            <label for="gni_per_capita">
+                                <i data-lucide="briefcase" class="icon-economy"></i> Economy: GNI per Capita (PPP $)
+                            </label>
+                            <span class="info-tooltip-btn" data-tooltip="Gross National Income per capita converted to international dollars using purchasing power parity (PPP) rates. Range: $100 - $150,000.">
+                                <i data-lucide="help-circle"></i>
+                            </span>
+                        </div>
+                        <div class="input-control-row">
+                            <input type="range" id="gni_per_capita_slider" class="range-slider" min="100" max="100000" step="500" value="15000">
+                            <input type="number" id="gni_per_capita" name="gni_per_capita" class="number-input" min="100" max="150000" step="1" value="15000" required>
+                            <span class="unit-label">USD</span>
+                        </div>
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="button-row">
+                        <button type="submit" id="predict-btn" class="btn btn-primary">
+                            <i data-lucide="activity"></i> Predict HDI Category
+                        </button>
+                        <button type="button" id="reset-btn" class="btn btn-secondary">
+                            <i data-lucide="rotate-ccw"></i> Reset
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Scenarios Presets -->
+                <div class="presets-section">
+                    <h3>Quick-Test Presets</h3>
+                    <div class="preset-buttons">
+                        <button type="button" class="btn btn-preset" onclick="loadPreset(82, 16, 13, 52000)" title="Scenario 1: Very High HDI">
+                            <span class="indicator-dot very-high"></span> Very High
+                        </button>
+                        <button type="button" class="btn btn-preset" onclick="loadPreset(74, 13.5, 9.8, 16500)" title="Scenario: High HDI">
+                            <span class="indicator-dot high"></span> High
+                        </button>
+                        <button type="button" class="btn btn-preset" onclick="loadPreset(67.5, 11.2, 6.8, 7200)" title="Scenario 2: Medium HDI">
+                            <span class="indicator-dot medium"></span> Medium
+                        </button>
+                        <button type="button" class="btn btn-preset" onclick="loadPreset(53.2, 6.2, 3.1, 1400)" title="Scenario 3: Low HDI">
+                            <span class="indicator-dot low"></span> Low
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Panel: Results and Insights -->
+            <section class="results-panel">
+                <!-- Welcome/Placeholder Card -->
+                <div id="results-placeholder" class="glass-card flex-center">
+                    <i data-lucide="line-chart" class="placeholder-icon animate-bounce"></i>
+                    <h2>Awaiting Input</h2>
+                    <p>Enter indicators on the left and click "Predict" to see the Machine Learning classification analysis, confidence metrics, and development suggestions.</p>
+                </div>
+
+                <!-- Actual Results Section (Hidden by default) -->
+                <div id="results-content" class="results-content hidden">
+                    <!-- Main Prediction Result Header -->
+                    <div id="result-header-card" class="result-header-card glass-card">
+                        <div class="result-badge-container">
+                            <span class="result-label-tag">PREDICTED CATEGORY</span>
+                            <div id="result-category-title" class="result-category-title">Very High</div>
+                        </div>
+                        <div class="score-pill">
+                            <span>Mathematical Score:</span>
+                            <strong id="result-hdi-score">0.892</strong>
+                        </div>
+                    </div>
+
+                    <!-- Metrics Breakdown: Confidence & Sub-Indices -->
+                    <div class="results-details-grid">
+                        <!-- Confidence Score Card -->
+                        <div class="glass-card score-card flex-center">
+                            <h3>Model Confidence</h3>
+                            <div class="gauge-container">
+                                <svg class="progress-ring" width="120" height="120">
+                                    <circle class="progress-ring__circle-bg" stroke="rgba(255,255,255,0.1)" stroke-width="10" fill="transparent" r="50" cx="60" cy="60"/>
+                                    <circle id="confidence-ring" class="progress-ring__circle" stroke="var(--primary)" stroke-width="10" stroke-linecap="round" fill="transparent" r="50" cx="60" cy="60"/>
+                                </svg>
+                                <div class="gauge-value"><span id="confidence-value">0</span>%</div>
+                            </div>
+                            <p class="gauge-explanation">Model's probability score for the prediction.</p>
+                        </div>
+
+                        <!-- Dimension Indices Card -->
+                        <div class="glass-card score-card">
+                            <h3>Dimension Indices</h3>
+                            <div class="index-bars-list">
+                                <!-- Health Index -->
+                                <div class="index-progress-item">
+                                    <div class="progress-info">
+                                        <span><i data-lucide="heart-pulse" class="icon-health"></i> Health Index</span>
+                                        <span id="health-index-value" class="progress-val">0.000</span>
+                                    </div>
+                                    <div class="progress-bar-bg">
+                                        <div id="health-index-bar" class="progress-bar-fill health-bg" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                                <!-- Education Index -->
+                                <div class="index-progress-item">
+                                    <div class="progress-info">
+                                        <span><i data-lucide="graduation-cap" class="icon-edu"></i> Education Index</span>
+                                        <span id="education-index-value" class="progress-val">0.000</span>
+                                    </div>
+                                    <div class="progress-bar-bg">
+                                        <div id="education-index-bar" class="progress-bar-fill edu-bg" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                                <!-- Income Index -->
+                                <div class="index-progress-item">
+                                    <div class="progress-info">
+                                        <span><i data-lucide="briefcase" class="icon-economy"></i> Income Index</span>
+                                        <span id="income-index-value" class="progress-val">0.000</span>
+                                    </div>
+                                    <div class="progress-bar-bg">
+                                        <div id="income-index-bar" class="progress-bar-fill economy-bg" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Narrative & Diagnostics -->
+                    <div class="glass-card text-card">
+                        <h3><i data-lucide="message-square" class="icon-inline"></i> Prediction Rationale</h3>
+                        <p id="narrative-text" class="narrative-text">Loading rationales...</p>
+                    </div>
+
+                    <!-- Development Recommendations -->
+                    <div class="glass-card text-card">
+                        <h3><i data-lucide="lightbulb" class="icon-inline"></i> Recommended Interventions</h3>
+                        <div id="recommendations-list" class="recommendations-list">
+                            <!-- Recommendations dynamically rendered here -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- About Section and Educational info -->
+        <section class="about-section glass-card">
+            <div class="section-title-row">
+                <i data-lucide="info" class="icon-primary"></i>
+                <h2>About the Human Development Index (HDI)</h2>
+            </div>
+            <div class="about-grid">
+                <div class="about-text-content">
+                    <p>The <strong>Human Development Index (HDI)</strong> is a summary measure of average achievement in key dimensions of human development: a long and healthy life, being knowledgeable, and having a decent standard of living.</p>
+                    <p>Introduced by the United Nations Development Programme (UNDP), it emphasizes that people and their capabilities should be the ultimate criteria for assessing the development of a country, rather than economic growth alone.</p>
+                    
+                    <div class="dimension-cards-container">
+                        <div class="dimension-mini-card">
+                            <i data-lucide="heart-pulse" class="icon-health"></i>
+                            <h4>Health</h4>
+                            <p>Measured by life expectancy at birth, capturing basic physical well-being.</p>
+                        </div>
+                        <div class="dimension-mini-card">
+                            <i data-lucide="graduation-cap" class="icon-edu"></i>
+                            <h4>Education</h4>
+                            <p>Combines expected years of schooling for kids and mean years of schooling for adults.</p>
+                        </div>
+                        <div class="dimension-mini-card">
+                            <i data-lucide="briefcase" class="icon-economy"></i>
+                            <h4>Decent Living</h4>
+                            <p>Assessed using Gross National Income (GNI) per capita adjusted for PPP.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="categories-info-box">
+                    <h3>Development Classifications</h3>
+                    <div class="category-info-item">
+                        <span class="dot-label very-high"></span>
+                        <div>
+                            <strong>Very High Development (HDI &ge; 0.800)</strong>
+                            <p>Strong healthcare, education, and economy. Represents the most developed countries.</p>
+                        </div>
+                    </div>
+                    <div class="category-info-item">
+                        <span class="dot-label high"></span>
+                        <div>
+                            <strong>High Development (0.700 to 0.799)</strong>
+                            <p>Solid infrastructure and services with minor development bottlenecks.</p>
+                        </div>
+                    </div>
+                    <div class="category-info-item">
+                        <span class="dot-label medium"></span>
+                        <div>
+                            <strong>Medium Development (0.550 to 0.699)</strong>
+                            <p>Developing status. Health or schooling challenges typically limit progress.</p>
+                        </div>
+                    </div>
+                    <div class="category-info-item">
+                        <span class="dot-label low"></span>
+                        <div>
+                            <strong>Low Development (HDI &lt; 0.550)</strong>
+                            <p>Critical intervention required. Struggles with high poverty, low literacy, and short lifespans.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <footer class="app-footer">
+            <p>Built as an educational Tool for Policy Research & Development Assessment &copy; 2026. Powered by Scikit-Learn.</p>
+        </footer>
+    </div>
+
+    <!-- Script -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
